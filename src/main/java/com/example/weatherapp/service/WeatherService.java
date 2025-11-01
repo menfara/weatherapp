@@ -5,42 +5,43 @@ import com.example.weatherapp.model.CityRequest;
 import com.example.weatherapp.repository.CityRequestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
 
 @Service
 @RequiredArgsConstructor
 public class WeatherService {
 
     @Value("${weather.api.url}")
-    private String apiUrl;
+    private String apiBase;
 
     @Value("${weather.api.key}")
     private String apiKey;
 
-    private final RestTemplate restTemplate = new RestTemplate();
     private final CityRequestRepository cityRequestRepository;
+    private final WebClient webClient = WebClient.builder().build();
 
-    @Transactional
-    public WeatherResponse getWeatherAndLogRequest(String city) {
-        String url = String.format(
-                "%s/current.json?key=%s&q=%s&aqi=no",
-                apiUrl, apiKey, city
-        );
-        WeatherResponse response = restTemplate.getForObject(url, WeatherResponse.class);
-
-        if (response != null && response.getLocation() != null) {
-            CityRequest cityRequest = new CityRequest(
-                    response.getLocation().getName(),
-                    response.getLocation().getCountry(),
-                    response.getLocation().getLocaltime(),
-                    response.getCurrent().getTemp_c(),
-                    response.getCurrent().getCondition().getText()
-            );
-            cityRequestRepository.save(cityRequest);
-        }
-
-        return response;
+    public Mono<WeatherResponse> getWeatherAndLogRequest(String city) {
+        String url = String.format("%s/current.json?key=%s&q=%s&aqi=no", apiBase, apiKey, city);
+        return webClient.get()
+                .uri(url)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .bodyToMono(WeatherResponse.class)
+                .flatMap(resp -> {
+                    if (resp != null && resp.getLocation() != null && resp.getCurrent() != null) {
+                        CityRequest req = CityRequest.builder()
+                                .city(resp.getLocation().getName())
+                                .country(resp.getLocation().getCountry())
+                                .localtime(resp.getLocation().getLocaltime())
+                                .tempC(resp.getCurrent().getTemp_c())
+                                .condition(resp.getCurrent().getCondition().getText())
+                                .build();
+                        return cityRequestRepository.save(req).thenReturn(resp);
+                    }
+                    return Mono.justOrEmpty(resp);
+                });
     }
 }

@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: weatherapp-webflux
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/weatherdb
+server:
+  port: 8080
+
+weather:
+  api:
+    url: https://api.weatherapi.com/v1
+    key: 2922f8d8013e46708ce93718250111
+
+
+app:
+  scheduler:
+    enabled: true          # выключить: false
+    cron: "0 */15 * * * *" # каждые 15 минут
+    maxCities: 10
+    parallelism: 4
