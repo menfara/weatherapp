@@ -14,18 +14,14 @@ import jakarta.validation.constraints.NotBlank;
 @ConfigurationProperties(prefix = "app.scheduler")
 public class SchedulerProperties {
 
-    /** Enable/disable scheduled job */
     private boolean enabled = true;
 
-    /** Cron expression used by @Scheduled (Spring format with seconds) */
     @NotBlank
     private String cron = "0 */15 * * * *";
 
-    /** Max distinct recent cities to refresh */
     @Min(1)
     private int maxCities = 10;
 
-    /** Parallel web calls to weather API */
     @Min(1)
     private int parallelism = 4;
 }

@@ -44,7 +44,7 @@ public class WeatherScheduler {
                                     log.info("Refreshed [{}] (#{})", city, n);
                                 })
                                 .doOnError(err -> log.warn("Failed to refresh [{}]: {}", city, err.toString()))
-                                .onErrorResume(e -> reactor.core.publisher.Mono.empty()) // swallow errors per-city
+                                .onErrorResume(e -> reactor.core.publisher.Mono.empty())
                         , props.getParallelism())
                 .publishOn(Schedulers.boundedElastic())
                 .then()

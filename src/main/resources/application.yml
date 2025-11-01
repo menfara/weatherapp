@@ -15,7 +15,7 @@ weather:
 
 app:
   scheduler:
-    enabled: true          # выключить: false
-    cron: "0 */15 * * * *" # каждые 15 минут
+    enabled: true
+    cron: "0 */15 * * * *"
     maxCities: 10
     parallelism: 4
