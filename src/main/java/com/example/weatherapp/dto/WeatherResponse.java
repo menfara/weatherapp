@@ -10,6 +10,7 @@ public class WeatherResponse {
     @Data
     public static class Location {
         private String name;
+        private String region;
         private String country;
         private String localtime;
     }
@@ -18,6 +19,8 @@ public class WeatherResponse {
     public static class Current {
         private double temp_c;
         private Condition condition;
+        private double wind_kph;
+        private int humidity;
     }
 
     @Data

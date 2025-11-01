@@ -1,7 +1,11 @@
 package com.example.weatherapp.repository;
 
 import com.example.weatherapp.model.CityRequest;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.ReactiveMongoRepository;
+import reactor.core.publisher.Flux;
 
-public interface CityRequestRepository extends JpaRepository<CityRequest, Long> {
+public interface CityRequestRepository extends ReactiveMongoRepository<CityRequest, String> {
+
+    Flux<CityRequest> findTop100ByOrderByCreatedAtDesc();
+
 }
