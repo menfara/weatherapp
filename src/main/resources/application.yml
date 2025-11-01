@@ -16,6 +16,6 @@ weather:
 app:
   scheduler:
     enabled: true
-    cron: "0 */15 * * * *"
+    cron: "0 */1 * * * *"
     maxCities: 10
     parallelism: 4
