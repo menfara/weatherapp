@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Weather App</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(to right, #6dd5ed, #2193b0);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .weather-container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h1 {
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        /* --- Search Form Styles --- */
+        .search-form {
+            display: flex;
+            margin-bottom: 30px;
+        }
+
+        .search-form input[type="text"] {
+            flex-grow: 1; /* Input takes available space */
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px 0 0 8px; /* Rounded corners on the left */
+            font-size: 16px;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        .search-form input[type="text"]:focus {
+            border-color: #2193b0;
+        }
+
+        .search-form button[type="submit"] {
+            background: linear-gradient(to right, #6dd5ed, #2193b0);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 0 8px 8px 0; /* Rounded corners on the right */
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        .search-form button[type="submit"]:hover {
+            opacity: 0.9;
+        }
+
+        /* --- Weather Display Styles --- */
+        .weather-result {
+            border-top: 1px solid #eee;
+            padding-top: 30px;
+        }
+
+        .weather-header h2 {
+            margin: 0;
+            font-size: 2.5rem;
+            color: #333;
+        }
+
+        .weather-header .country {
+            margin: 5px 0 20px;
+            font-size: 1rem;
+            color: #777;
+        }
+
+        .weather-main {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px; /* Space between icon and temperature */
+            margin-bottom: 15px;
+        }
+
+        .weather-main .temperature {
+            font-size: 4.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .weather-main .temperature span {
+            vertical-align: middle;
+        }
+
+        .weather-main img {
+            width: 100px;
+            height: 100px;
+        }
+
+        .weather-condition {
+            font-size: 1.25rem;
+            color: #555;
+            text-transform: capitalize; /* "clear" becomes "Clear" */
+        }
+
+        .placeholder-text {
+            color: #888;
+            font-size: 1rem;
+            border-top: 1px solid #eee;
+            padding-top: 30px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="weather-container">
+    <h1>Прогноз Погоды</h1>
+
+    <form action="/weather" class="search-form">
+        <input type="text" name="city" placeholder="Введите город"/>
+        <button type="submit">Найти</button>
+    </form>
+
+    <!-- Weather data will be shown here -->
+    <div th:if="${weather != null}" class="weather-result">
+        <div class="weather-header">
+            <h2 th:text="${weather.location.name}"></h2>
+            <p class="country" th:text="${weather.location.country}"></p>
+        </div>
+
+        <div class="weather-main">
+            <img th:src="'https:' + ${weather.current.condition.icon}"/>
+            <p class="temperature"><span th:text="${weather.current.temp_c}"></span>°C</p>
+        </div>
+
+        <p class="weather-condition" th:text="${weather.current.condition.text}"></p>
+    </div>
+
+    <!-- This message is shown if no search has been made yet -->
+    <div th:if="${weather == null}">
+        <p class="placeholder-text">Введите название города, чтобы увидеть прогноз погоды.</p>
+    </div>
+</div>
+
+</body>
+</html>
